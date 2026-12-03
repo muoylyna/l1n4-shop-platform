@@ -1,0 +1,1126 @@
+# L1N4 Shop — Multi-Store E-Commerce Platform
+
+L1N4 Shop is a full-stack, multi-tenant commerce platform with storefronts, shop dashboards, point-of-sale tools, ABA Pay (KHQR) checkout, PDF invoices, Telegram integrations, reseller commissions, and a Flutter mobile app.
+
+The project is built with FastAPI, React, and Flutter. It also includes a Telegram Mini App and a background bot worker for local development.
+
+Runtime databases, uploaded files, backups, local environment files, and build artifacts are excluded from Git. Configure unique local credentials before initializing a fresh backend database; no production credentials are included.
+
+---
+
+## Table of Contents
+
+1. Run Locally
+2. About and Developer
+3. License and Usage Policy
+4. Security Policy
+5. Features
+6. Tech Stack
+7. Architecture
+8. Data Model
+9. Core Flows
+10. Mobile App (Flutter)
+11. Project Structure
+12. Quick Start
+13. Environment Variables
+14. Using PostgreSQL Instead of SQLite
+15. Complete API Reference
+16. Deployment Notes
+17. Suggested Roadmap
+18. Contributing
+19. Disclaimer and Full License
+20. Telegram Mini App (Frontend_Telegram_Mini_APP)
+21. Telegram Background Bot Worker (Backend_Telegram_Mini_App)
+22. Local-Only Copies, Data Privacy and Security
+
+---
+
+## 1. Run Locally
+
+| To try | How |
+|---|---|
+| Customer storefront | cd Frontend_User, then npm install, then npm start (port 3000) |
+| Open the demo shop | http://localhost:3000/demo |
+| Create your own shop | http://localhost:3000/create-shop (Starter plan is FREE for 1 month) |
+| Admin / Shop owner / Reseller dashboards | see the Quick Start section below |
+
+Seed accounts are created on a fresh local database only after unique local credentials are set in `Backend_API/.env`. No account passwords are included here.
+
+---
+
+## 2. About and Developer
+
+Developer: Thy Muoyhak (HakSimpleDev)
+
+- Telegram: https://t.me/muoylina111
+- GitHub: https://github.com/ThyMuoyhak
+- Purpose: learn, strengthen skills, and build a portfolio with a production-grade full-stack project.
+
+---
+
+## 3. License and Usage Policy
+
+Copyright (c) 2024 Thy Muoyhak (HakSimpleDev)
+
+The project is published to help new developers learn, upskill, and build a portfolio by studying a real production-style architecture.
+
+Allowed (free):
+- Clone, fork, study, and learn from the code.
+- Run locally for learning, experiments, and portfolio demos.
+- Modify, improve, and extend the project for personal use.
+- Use the code as a reference when building your own projects.
+- Contribute improvements via Pull Requests.
+
+Not allowed without permission:
+- Using this project (or a copy of it) to run a real business or commercial service.
+- Claiming it as your own product or reselling it.
+- Removing the author credit.
+
+If you want to use this project for a business or a commercial product, please contact the author first and follow the legal process.
+
+Seed accounts are for local development. Set unique credentials in `Backend_API/.env`; never reuse development credentials in production.
+
+---
+## 4. Security Policy
+
+### Reporting Vulnerabilities
+If you discover a security vulnerability, please DO NOT open a public issue. Contact the author privately first:
+- Telegram: https://t.me/muoylina111
+
+### Security Best Practices for Production
+This project is designed for development and learning. Before deploying to production you must:
+
+| Security issue | Action required |
+|---|---|
+| Seed credentials | Configure unique values in `Backend_API/.env`; no passwords are committed. |
+| JWT secret | Generate a new key with: openssl rand -hex 32 |
+| CORS origins | Restrict to your own domains only |
+| ABA Pay | Switch from Sandbox to Live mode |
+| Database | Use PostgreSQL instead of SQLite |
+| Uploads | Validate file types and size limits |
+| HTTPS | Enable SSL/TLS |
+| Rate limiting | Add API rate limiting |
+| Backups | Set up automatic backups |
+
+### Security Features Built In
+- bcrypt password hashing
+- JWT bearer tokens with expiration
+- Role-based access control: admin, shop_owner, staff, reseller
+- Failed-login lockout (3 wrong attempts locks for 5 minutes, then escalating)
+- All secrets come from environment variables
+- SQL injection protection (SQLAlchemy ORM)
+- XSS protection (React escapes content)
+- CSRF protection (JWT tokens)
+
+---
+
+## 5. Features
+
+| Feature | Details |
+|---|---|
+| Multi-shop | Each shop has its own storefront at /:username with logo, banner, theme colors and fonts |
+| Self-serve signup | Customers create their own shop, pick a plan (free 1-month starter, 6-month, 1-year) and pay via ABA |
+| ABA Pay (KHQR) | KHQR QR image generated locally, sandbox and live modes, auto-confirm plus webhook |
+| PDF invoices | Bilingual (Khmer and English) invoices with shop logo and theme color |
+| POS | In-store POS sale screen for shop staff |
+| Backup / Import | JSON / ZIP / Excel backups; ZIP backups embed the real image files and import restores them |
+| Telegram | Payment alerts, order notifications and low-stock alerts to the shop group |
+| Resellers | Referral codes, commission percentage, promo discounts, per-shop revenue view |
+| Secure login | bcrypt + JWT, role-based access, failed-attempt lockout |
+| Bilingual UI | Full Khmer and English UI with Asia/Phnom_Penh timezone |
+| Dark / Light mode | Every shop storefront supports both themes |
+| Mobile app | Flutter storefront (Frontend_Mobile_APP): browse shops, cart, checkout, ABA Pay, customer login |
+| Dashboards | Admin (6 charts), shop owner, and reseller dashboards with real data |
+| Telegram Mini App | In-Telegram storefront: banner, categories, product detail, cart, ABA Pay checkout, auto-login |
+| Auto shop bots | 24/7 bot worker replies /start with the full shop About and an Open Shop button (?shop=username) |
+
+---
+
+## 6. Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Backend | Python 3.10+, FastAPI, SQLAlchemy, SQLite (dev) / PostgreSQL (prod), Uvicorn |
+| Frontends | React 18 (Create React App), Tailwind CSS, react-router-dom, recharts, chart.js |
+| Mobile | Flutter (Dart), Provider, http, shared_preferences, url_launcher |
+| Auth | bcrypt, PyJWT (JWT bearer tokens), role guards, failed-login lockout |
+| Payments | ABA Pay (KHQR) via the PayWay gateway (sandbox and live) |
+| PDF | reportlab plus optional headless Edge/Chromium for high-quality HTML invoices |
+| Deploy | Render / Railway / VPS (backend), Netlify / Vercel (frontends) |
+| Telegram Mini App | React (CRA) WebApp storefront that runs inside Telegram (Frontend_Telegram_Mini_APP) |
+| Bot worker | Python 24/7 polling worker for shop bots (Backend_Telegram_Mini_App) |
+
+---
+
+## 7. Architecture
+
+Five web apps (storefront, admin, shop dashboard, reseller, Telegram Mini App)
+plus a Flutter mobile app and a background bot worker all talk to one FastAPI backend:
+
+```
+Frontend_User                :3000   Storefront and self-serve signup
+Frontend_Admin               :3001   Platform admin panel
+Frontend_Dashboard_User      :3002   Shop owner dashboard
+Frontend_Reseller            :3005   Reseller dashboard
+Frontend_Telegram_Mini_APP   :3006   In-Telegram storefront (Mini App / WebApp)
+Frontend_Mobile_APP                  Flutter storefront (Android / iOS)
+
+All of the above  -->  FastAPI Backend (uvicorn :8000)
+                         |--- Database (SQLite dev / PostgreSQL prod)
+                         |--- Uploads (images, QR codes, receipts)
+                         |--- ABA Pay / KHQR (PayWay gateway)
+                         |--- Telegram Bot (webhook for the platform payment bot)
+
+Backend_Telegram_Mini_App (worker) --> FastAPI Backend
+   polls GET /api/bot-service/config for every connected shop bot,
+   answers /start with the full shop About and an Open Shop button.
+```
+
+The backend is organized into routers (endpoints by domain) and services (business logic: ABA, invoice/PDF, QR, stock, backup, Telegram).
+
+```mermaid
+graph TB
+    subgraph FRONTENDS
+        FU[Frontend_User<br/>storefront and signup<br/>:3000]
+        FA[Frontend_Admin<br/>platform admin<br/>:3001]
+        FD[Frontend_Dashboard_User<br/>shop owner dashboard<br/>:3002]
+        FR[Frontend_Reseller<br/>reseller dashboard<br/>:3005]
+        FG[Frontend_Telegram_Mini_APP<br/>in-Telegram storefront<br/>:3006]
+        FM[Frontend_Mobile_APP<br/>Flutter storefront]
+        BW[Backend_Telegram_Mini_App<br/>bot worker - getUpdates polling]
+    end
+    API[FastAPI Backend<br/>uvicorn :8000<br/>routers and services]
+    DB[(Database<br/>SQLite dev / PostgreSQL prod)]
+    UP[(Uploads<br/>images, QR, receipts)]
+    ABA[ABA Pay / KHQR<br/>PayWay gateway]
+    TG[Telegram Bot]
+
+    FU --> API
+    FA --> API
+    FD --> API
+    FR --> API
+    FM --> API
+    FG --> API
+    BW --> API
+
+    API --> DB
+    API --> UP
+    API --> ABA
+    API --> TG
+    API -. config JSON .-> BW
+
+    ABA -. payment webhook .-> API
+```
+
+---
+## 8. Data Model
+
+The main tables and their key fields are:
+
+### Shop
+id, username (unique), shop_name, logo, banner, bio, description, slideshow (JSON), social_media (JSON), theme (JSON with primary/secondary colors), aba_settings (JSON), telegram_settings (JSON), currency, plan, plan_price, expires_at, max_products, max_categories, contact, status, created_at.
+
+### User (dashboard / staff accounts)
+id, username (unique), email, password_hash, role (admin, shop_owner, staff, reseller), shop_id, status, referral_code, commission_rate, commission_paid, login_failed_count, login_locked_until, created_at.
+
+### Category
+id, shop_id, name, slug, parent_id (supports nested categories), image, sort_order.
+
+### Product
+id, shop_id, category_id, name, description, price, sale_price, quantity (stock), images (JSON array), variations (JSON, e.g. size and color), custom_attributes (JSON), metadata_json, featured, status, created_at.
+
+### Order
+id, shop_id, customer_id, order_number (unique), customer_name, customer_email, customer_phone, customer_telegram, customer_address, customer_city, customer_country, customer_note, items_total, shipping_fee, discount, total, currency, payment_method, payment_status, transaction_id, payment_detail, order_status, receipt_url, created_at, paid_at.
+
+### OrderItem
+id, order_id, product_id, product_name, price, quantity, variations (JSON).
+
+### Customer
+id, shop_id, first_name, last_name, gender, name, username, phone, email, password_hash, telegram, telegram_username, telegram_phone, telegram_id, address, city, country, notes, created_at.
+
+### Setting
+id, shop_id, key, value.
+
+### BackupHistory
+id, shop_id, filename, filepath, kind, created_at.
+
+### ActivityLog
+id, shop_id, user_id, username, action, description, created_at.
+
+### TelegramCode
+id, shop_id, telegram_id, code_hash, expires_at (used for Telegram login codes).
+
+### Relationships
+- A Shop has many Users, Categories, Products, Customers, Orders, Settings, BackupHistory rows, ActivityLog rows, and TelegramCode rows.
+- A Category has many Products.
+- A Product appears in many OrderItems.
+- An Order contains many OrderItems.
+- A Customer places many Orders.
+
+### Telegram Mini App data usage (Frontend_Telegram_Mini_APP)
+The Mini App keeps no database of its own. It only reads the public REST API of
+the shop it opens (?shop=<username> or the Telegram start_param):
+- GET /api/shops/{username}/mini  -> shop identity, banner/logo, theme colors and
+  the owner welcome texts (telegram_settings mini_welcome_*).
+- GET /api/categories/public?shop_id=...   -> categories.
+- GET /api/products/public?shop_id=...     -> products (price, sale_price, stock).
+- GET /api/products/{id}/public            -> FULL detail: images[], variations[]
+  (attrs, price, quantity, sku), custom_attributes[], description.
+- POST /api/orders and /api/payments/aba/create | /api/payments/aba/verify
+  -> checkout and ABA Pay (KHQR) payment.
+The shop that is shown is NEVER hard-coded: the Open Shop buttons built by the
+worker and the Dashboard menu button append ?shop=<username>.
+
+### Backend_Telegram_Mini_App (worker) data usage
+The worker keeps no database either. Every cycle it calls
+GET /api/bot-service/config with the X-Bot-Service-Key header. The API returns
+one object per shop that has telegram_settings.bot_token set, plus the platform
+payment bot built from the TELEGRAM_BOT_TOKEN environment variable. Per shop the
+worker uses these fields:
+- bot_token / bot_username   : the shop bot it polls with getUpdates.
+- username                   : appended to the Mini App URL as ?shop=<username>.
+- mini_app_url               : base URL of the Open Shop button.
+- banner / logo              : the photo sent first on /start.
+- shop_name, bio, description, contact : the full About reply text.
+- welcome_km / welcome_en    : owner caption for the photo message.
+
+### telegram_settings JSON stored per Shop - the key fields used by Telegram
+- bot_token, bot_username       : the owner's shop bot (polled by the worker).
+- profile_id, secret_key        : "Profile ID" + "Secret Key" shown in the
+  Dashboard; proving the owner owns the shop when linking payment alerts.
+- linked_chats                  : chat ids that receive shop-bot notifications.
+- payment_links                 : [{chat_id, bot_token}] chats linked through the
+  payment bot which receive FULL payment-success alerts (sent only on success).
+- enabled                       : master switch for Telegram notifications.
+- mini_app_url, mini_banner, mini_welcome_km, mini_welcome_en : Mini App content
+  (shared across the web, the Mini App, and the bot replies).
+
+```mermaid
+erDiagram
+    SHOP ||--o{ USER : owns
+    SHOP ||--o{ CATEGORY : has
+    SHOP ||--o{ PRODUCT : sells
+    SHOP ||--o{ CUSTOMER : has
+    SHOP ||--o{ ORDER : receives
+    SHOP ||--o{ SETTING : stores
+    SHOP ||--o{ BACKUP_HISTORY : has
+    SHOP ||--o{ ACTIVITY_LOG : logs
+    SHOP ||--o{ TELEGRAM_CODE : issues
+    USER ||--o{ ACTIVITY_LOG : writes
+    CATEGORY ||--o{ PRODUCT : groups
+    PRODUCT ||--o{ ORDER_ITEM : included in
+    ORDER ||--|{ ORDER_ITEM : contains
+    CUSTOMER ||--o{ ORDER : places
+
+    SHOP {
+        int id PK
+        string username UK
+        string shop_name
+        string logo
+        string banner
+        string bio
+        string description
+        json theme
+        json aba_settings
+        json telegram_settings
+        string currency
+        string plan
+        float plan_price
+        datetime expires_at
+        int max_products
+        int max_categories
+        string status
+        string contact
+    }
+    USER {
+        int id PK
+        string username UK
+        string email
+        string password_hash
+        string role
+        int shop_id FK
+        string status
+        string referral_code
+        float commission_rate
+        int login_failed_count
+        datetime login_locked_until
+    }
+    CATEGORY {
+        int id PK
+        int shop_id FK
+        string name
+        string slug
+        int parent_id FK
+        string image
+        int sort_order
+    }
+    PRODUCT {
+        int id PK
+        int shop_id FK
+        int category_id FK
+        string name
+        string description
+        float price
+        float sale_price
+        int quantity
+        json images
+        json variations
+        json custom_attributes
+        bool featured
+        string status
+    }
+    ORDER {
+        int id PK
+        int shop_id FK
+        int customer_id FK
+        string order_number UK
+        string customer_name
+        string customer_phone
+        string customer_telegram
+        string customer_address
+        float items_total
+        float shipping_fee
+        float discount
+        float total
+        string currency
+        string payment_method
+        string payment_status
+        string transaction_id
+        string order_status
+        string receipt_url
+        datetime created_at
+        datetime paid_at
+    }
+    ORDER_ITEM {
+        int id PK
+        int order_id FK
+        int product_id FK
+        string product_name
+        float price
+        int quantity
+        json variations
+    }
+    CUSTOMER {
+        int id PK
+        int shop_id FK
+        string name
+        string username
+        string phone
+        string email
+        string password_hash
+        string telegram
+        string telegram_id
+        string address
+        string city
+        string country
+    }
+    SETTING {
+        int id PK
+        int shop_id FK
+        string key
+        json value
+    }
+    BACKUP_HISTORY {
+        int id PK
+        int shop_id FK
+        string filename
+        string filepath
+        string kind
+        datetime created_at
+    }
+    ACTIVITY_LOG {
+        int id PK
+        int shop_id FK
+        int user_id FK
+        string username
+        string action
+        string description
+        datetime created_at
+    }
+    TELEGRAM_CODE {
+        int id PK
+        int shop_id FK
+        string telegram_id
+        string code_hash
+        datetime expires_at
+    }
+```
+
+---
+
+## 9. Core Flows
+
+### Flow 1 - Self-serve shop registration plus FREE plan
+1. A customer opens /create-shop on the storefront.
+2. They pick Starter (free 1 month), Growth, or Premium (6 or 12 months).
+3. The backend creates the shop, the owner account, and the plan order.
+4. Free plan: the shop is ACTIVE immediately at 0 USD and expires in 30 days. The owner is auto-logged-in and sees the Dashboard button.
+5. Paid plan: the backend builds an ABA checkout (QR). The customer pays in the ABA app, then the app calls the confirm endpoint, and the shop becomes ACTIVE with the new expiry.
+
+```mermaid
+sequenceDiagram
+    participant U as Customer
+    participant F as Storefront
+    participant A as Backend API
+    participant DB as Database
+    participant ABA as ABA Pay KHQR
+    U->>F: Opens /create-shop
+    U->>F: Picks Starter, Growth, or Premium
+    F->>A: POST /api/plans/register
+    A->>DB: Create shop, owner, plan order
+    alt Free plan Starter
+        A->>DB: Shop ACTIVE at 0 USD for 30 days
+        A-->>F: free true plus access token
+    else Paid plan 6 or 12 months
+        A->>ABA: Build checkout QR
+        ABA-->>A: checkout URL and QR code URL
+        A-->>F: Payment data
+        U->>ABA: Pays in ABA app
+        F->>A: POST /api/plans/confirm
+        A->>DB: Shop ACTIVE with new expiry
+    end
+```
+
+### Flow 2 - Customer checkout with ABA payment
+1. The customer adds items to the cart and opens checkout.
+2. The app creates the order, then creates an ABA payment.
+3. The backend builds the PayWay checkout and returns the QR image plus checkout URL.
+4. The customer scans the QR and pays in the ABA app.
+5. The backend verifies the payment (or receives the webhook) and marks the order paid.
+6. A PDF invoice is generated (bilingual, with shop logo and theme color).
+7. A Telegram notification is sent to the shop.
+8. The customer sees the order success page.
+
+```mermaid
+sequenceDiagram
+    participant C as Customer
+    participant F as Storefront
+    participant A as Backend API
+    participant ABA as ABA Pay KHQR
+    participant T as Telegram
+    C->>F: Add to cart and open checkout
+    F->>A: POST /api/orders
+    F->>A: POST /api/payments/aba/create
+    A->>ABA: Build PayWay checkout
+    ABA-->>A: QR image and checkout URL
+    A-->>F: Payment QR
+    C->>ABA: Scan QR and pay in ABA app
+    A->>ABA: Verify payment or webhook
+    ABA-->>A: Confirmed
+    A->>A: Generate PDF invoice (Khmer and English)
+    A->>T: Send order and payment notification
+    A-->>F: Verified, order success page
+```
+
+### Flow 3 - Backup and import (ZIP includes real images)
+1. Export: the admin clicks Download ZIP. The backend scans every /uploads reference, copies the real files into an images folder, rewrites the JSON paths, and produces system_backup_*.zip.
+2. Import: the same ZIP is opened on another machine. The backend extracts the images folder into UPLOAD_DIR, rewrites the paths, and the shop plus images are fully restored.
+
+```mermaid
+flowchart LR
+    subgraph EXPORT
+        E1[Admin clicks Download ZIP] --> E2[Scan every /uploads reference]
+        E2 --> E3[Copy real files into images folder]
+        E3 --> E4[Rewrite JSON paths]
+        E4 --> E5[system_backup ZIP file]
+    end
+    subgraph IMPORT
+        I1[Open ZIP on another machine] --> I2[Extract images folder]
+        I2 --> I3[Copy into UPLOAD_DIR]
+        I3 --> I4[Rewrite paths to /uploads]
+        I4 --> I5[Shop and images fully restored]
+    end
+    E5 -. portable .-> I1
+```
+
+### Flow 4 - Telegram login and owner notifications
+1. The customer taps Login with Telegram.
+2. The backend asks the shop Telegram bot to send a 6-digit code to the customer Telegram account.
+3. The customer enters the code (or uses the login widget data), and the backend verifies it and returns a customer JWT.
+4. Orders are now linked to that Telegram account.
+5. When a payment is confirmed, the backend sends the full order and invoice summary to the shop Telegram, and the owner receives the new paid-order notification.
+
+```mermaid
+sequenceDiagram
+    participant C as Customer
+    participant F as Storefront
+    participant A as Backend API
+    participant B as Shop Telegram Bot
+    C->>F: Tap Login with Telegram
+    F->>A: POST /api/auth/telegram/request-code
+    A->>B: send 6-digit code to customer Telegram
+    B-->>C: code in private chat
+    C->>F: Enter the code (or widget auth data)
+    F->>A: POST /api/auth/telegram/verify-code
+    A-->>F: Customer JWT
+    Note over A,B: Payment CONFIRMED
+    A->>B: full order and invoice summary
+    B-->>Owner: new paid-order notification
+```
+
+### Flow 5 - Mobile storefront (Flutter) mirror
+1. The user opens the phone app and searches or browses shops.
+2. The app loads the shop, theme colors, categories, and products, then recolors the UI to the owner theme.
+3. The user opens a product, adds it to the cart, and checks out with an ABA Pay QR bottom sheet.
+4. The payment is verified and the receipt is saved.
+5. In Profile, My Orders shows the order list with PDF receipt download and a Telegram contact button.
+
+```mermaid
+sequenceDiagram
+    participant U as User (phone)
+    participant M as Frontend_Mobile_APP (Flutter)
+    participant A as Backend API
+    U->>M: Opens app, searches or browses shops
+    M->>A: GET /api/shops/demo
+    A-->>M: shop, theme colors, categories, products
+    M->>U: UI recolored to the owner theme
+    U->>M: Product detail, add to cart, checkout
+    M->>A: POST /api/orders and POST /api/payments/aba/create
+    A-->>M: ABA Pay QR bottom sheet
+    U->>M: Confirm payment
+    M->>A: Verify payment
+    A-->>M: Order verified, receipt saved
+    U->>M: Profile, My Orders
+    M->>A: GET /api/customers/auth/orders
+    A-->>M: Order list, PDF receipt, Telegram contact
+```
+
+---
+## 10. Mobile App (Flutter)
+
+Frontend_Mobile_APP is a Flutter storefront that mirrors the web storefront and uses the same FastAPI backend.
+
+What it can do:
+- Open any shop by username and show the shop home with the owner theme colors.
+- Browse categories, product grids, and product detail (gallery, variations, quantity).
+- Cart plus ABA Pay (KHQR) checkout (create, open, verify polling).
+- Customer signup and signin with JWT, My Orders, and order tracking.
+- Create your own shop right from the phone with the FREE starter plan.
+
+Run it:
+```
+cd Frontend_Mobile_APP
+flutter pub get
+flutter run --dart-define=API_URL=http://10.0.2.2:8000   (Android emulator)
+```
+
+More details are inside Frontend_Mobile_APP/README.md.
+
+---
+
+## 11. Project Structure
+
+```
+MiniShopCambodia-FullStackWeb
+|-- Backend_API/                FastAPI backend, one API for all frontends
+|   |-- main.py                 App entry, auto-migrations, static mounts, docs
+|   |-- config.py               Configuration; every secret comes from env vars
+|   |-- database.py             SQLAlchemy engine and session
+|   |-- models.py               ORM models (Shop, User, Product, Order, ...)
+|   |-- schemas.py              Pydantic request/response schemas
+|   |-- security.py             bcrypt, JWT, role guards
+|   |-- seed.py                 Seeds default admin and demo shop on a fresh DB
+|   |-- .env.example            Environment-variable template
+|   |-- routers/                API endpoints by domain
+|   |   |-- auth.py             Login, Telegram login, user registration
+|   |   |-- shops.py            Public shop lookup, admin CRUD, owner check
+|   |   |-- products.py         Product CRUD plus public listing
+|   |   |-- categories.py       Category CRUD
+|   |   |-- orders.py           Order CRUD and POS orders
+|   |   |-- payments.py         ABA Pay (KHQR) create/verify/test
+|   |   |-- reports.py          Sales, product, customer, stock reports
+|   |   |-- plans.py            Plans, register, upgrade, confirm, resellers
+|   |   |-- backup.py           Backup and import (ZIP with images)
+|   |   |-- uploads.py          Image upload
+|   |   |-- telegram.py         Telegram bot and notifications
+|   |   |-- settings.py         Stats and platform settings
+|   |-- services/               Business logic
+|   |   |-- aba_service.py      ABA Pay / KHQR integration
+|   |   |-- invoice_service.py  PDF invoices (bilingual, theme color)
+|   |   |-- pdf_service.py      Receipt PDF generation
+|   |   |-- telegram_service.py Telegram helpers
+|   |   |-- backup_service.py   ZIP-with-images backup and restore
+|   |   |-- qr_service.py       QR image generation
+|   |   |-- stock_service.py    Stock adjustment logic
+|   |-- requirements.txt
+|
+|-- Frontend_User/              Storefront plus self-serve signup (port 3000)
+|   |-- src/App.js              Routes: /, /create-shop, /:username/*
+|   |-- src/contexts/           Shop, Cart, Customer, Owner, Theme
+|   |-- src/components/         Header, search bar, product cards/rows, slideshow
+|   |-- src/pages/              HomePage, CreateShop, ShopHome, Products,
+|   |                           ProductDetail, Checkout, OrderSuccess,
+|   |                           MyOrders, Profile, About
+|
+|-- Frontend_Admin/             Platform admin panel (port 3001)
+|   |-- src/pages/              Dashboard (6 charts), Shops, Users, Resellers,
+|   |                           ResellerDetail, Backup, ActivityLogs, Settings
+|
+|-- Frontend_Dashboard_User/    Shop owner dashboard (port 3002)
+|   |-- src/pages/              Dashboard, POS, Products, Categories, Stock,
+|   |                           Orders, Customers, Reports, Receipts,
+|   |                           PaymentSettings, TelegramSettings,
+|   |                           UpgradePlan, Backup, ShopSettings
+|
+|-- Frontend_Reseller/          Reseller dashboard (port 3005)
+|   |-- src/pages/              Dashboard (charts), Shops, Commissions, Promo,
+|   |                           Backup, Settings
+|
+|-- Frontend_Mobile_APP/        Flutter storefront (Android and iOS)
+    |-- lib/main.dart           App entry and theme wiring
+    |-- lib/models/             Shop, Product, Category, Customer, Order, Plan
+    |-- lib/services/           ApiClient plus shop/product/customer/order services
+    |-- lib/providers/          Shop, Cart, Customer, Theme state
+    |-- lib/screens/            Home, ShopHome, Products, ProductDetail, Cart,
+    |                           Checkout, OrderSuccess, MyOrders, Auth,
+    |                           Profile, CreateShop
+    |-- lib/widgets/            ProductCard, CategoryChip, ShopHeader, QtyStepper
+|
+|-- Frontend_Telegram_Mini_APP/  Telegram Mini App storefront (React, port 3006)
+|   |-- src/App.js             Shop load, blur loading, sticky categories, cart, checkout
+|   |-- src/Sheets.js          ProductSheet (full detail), CartSheet, Checkout, Success
+|   |-- src/telegram.js        Telegram WebApp helpers (init, initData, start_param)
+|   |-- src/api.js             API client (talks to Backend_API)
+|
+|-- Backend_Telegram_Mini_App/  24/7 background bot worker (Python)
+    |-- bot_worker.py          getUpdates polling, shop welcome, guided bot flows
+    |-- render.yaml            Render worker service template
+    |-- requirements.txt       httpx
+```
+
+---
+## 12. Quick Start
+
+### Prerequisites
+- Python 3.10 or newer
+- Node.js 16 or newer
+- A terminal (Git Bash, PowerShell, or VS Code terminal)
+
+The backend loads `Backend_API/.env`. Set unique admin and demo-owner passwords before first start. A temporary JWT key is generated for local development when none is configured; set `MINISHOP_SECRET_KEY` for stable sessions.
+
+### Step 1 - Clone the repository
+```
+git clone https://github.com/muoylyna/l1n4-shop-platform.git
+cd l1n4-shop-platform
+```
+
+### Step 2 - Start the backend API
+```
+cd Backend_API
+python -m venv venv
+# Windows:
+venv\Scripts\activate
+# macOS / Linux:
+source venv/bin/activate
+
+pip install -r requirements.txt
+Copy-Item .env.example .env    # PowerShell; then set unique local credentials
+uvicorn main:app --reload --port 8000
+```
+- Set `DEFAULT_ADMIN_PASSWORD` and `DEFAULT_DEMO_OWNER_PASSWORD` in `.env` before first start. Tables and seed accounts are created automatically.
+- Interactive API docs are available at http://localhost:8000/docs
+
+### Step 3 - Start the storefront (Frontend_User, port 3000)
+```
+cd Frontend_User
+npm install
+npm start
+```
+
+### Step 4 - Start the platform admin (Frontend_Admin, port 3001)
+```
+cd Frontend_Admin
+npm install
+npm start        # login as admin
+```
+
+### Step 5 - Start the shop owner dashboard (Frontend_Dashboard_User, port 3002)
+```
+cd Frontend_Dashboard_User
+npm install
+npm start        # login as a shop owner (demo)
+```
+
+### Step 6 - Start the reseller dashboard (Frontend_Reseller, port 3005)
+```
+cd Frontend_Reseller
+npm install
+npm start        # login as a reseller
+```
+
+### Step 7 - Initial accounts (seeded on a fresh database)
+| Role | Username | Credentials | Login at |
+|---|---|---|---|
+| Platform admin | admin | Set locally in `Backend_API/.env` | Frontend_Admin :3001 |
+| Shop owner (demo) | demo | Set locally in `Backend_API/.env` | Frontend_Dashboard_User :3002 |
+| Shop owner (self-serve) | your username | you choose | created via /create-shop |
+
+Do not reuse local credentials in production.
+
+### Step 8 - Try the full flow
+1. On the storefront (3000), create your own shop (Starter plan is free for 1 month). The shop opens instantly.
+2. Log in to the shop dashboard (3002), then add products, categories, logo, and theme.
+3. Back on the storefront, browse and check out with ABA Pay (sandbox mode).
+4. On the admin panel (3001), manage shops, resellers, and backups, and watch the live charts.
+
+---
+
+## 13. Environment Variables
+
+### Backend (.env file in Backend_API)
+| Variable | Default | Purpose |
+|---|---|---|
+| DATABASE_URL | sqlite:///data/minishop.db | SQLite for development; postgresql://... for production |
+| DATA_DIR | ./data | Where the database lives (use a persistent disk in production) |
+| UPLOAD_DIR | ./uploads | Product images, logos, QR codes, receipts |
+| BACKUP_DIR | ./backups | Backup and export files |
+| BASE_URL | http://localhost:8000 | Public backend URL used in receipts and links |
+| MINISHOP_SECRET_KEY | Unset (temporary local key generated) | Set a persistent key for stable sessions; required in production |
+| DEFAULT_ADMIN_USERNAME | admin | Seed admin username |
+| DEFAULT_ADMIN_PASSWORD | Set locally | Initial platform admin password; never commit it. |
+| DEFAULT_ADMIN_EMAIL | admin@example.com | Seed admin email |
+| TELEGRAM_BOT_TOKEN | (empty) | Platform Telegram bot token |
+| PLATFORM_SHOP_USERNAME | demo | Which shop collects plan payments (ABA) |
+| STORE_URL | http://localhost:3000 | Storefront URL used in referral links |
+| DASHBOARD_URL | http://localhost:3002 | Shop dashboard URL for the Dashboard button |
+| CORS_ORIGINS | localhost:3000,3001,3002,3005 | Comma-separated extra CORS origins |
+| EDGE_PATH / CHROME_PATH | (empty) | Path to Edge/Chromium for high-quality PDF invoices |
+
+ABA (PayWay/KHQR) profile ID and secret key are stored per shop in the Payment Settings UI. They are never hard-coded.
+
+### Frontends (Frontend_User/.env.local and similar)
+| Variable | Default | Purpose |
+|---|---|---|
+| REACT_APP_API_URL | http://localhost:8000 | Backend API base URL |
+| REACT_APP_DASHBOARD_URL | http://localhost:3002 | Dashboard URL used for the Dashboard button |
+
+---
+
+## 14. Using PostgreSQL Instead of SQLite
+
+The app ships with SQLite so you can run it with zero setup. For production, PostgreSQL is recommended.
+
+1. Create a database and dedicated role using your local PostgreSQL administration tools.
+2. Set `DATABASE_URL` in your local `.env`; keep connection credentials out of tracked files.
+3. Install the PostgreSQL driver:
+```
+pip install psycopg2-binary
+```
+4. Restart the backend:
+```
+uvicorn main:app --reload --port 8000
+```
+
+---
+## 15. Complete API Reference
+
+All endpoints are grouped by area. When the backend is running, the interactive docs are at http://localhost:8000/docs
+
+Access legend: Public = anyone; User = any logged-in user; Admin = platform admin; Owner = shop owner/staff; Reseller = reseller account.
+
+### 1. Authentication (/api/auth)
+- POST /auth/login - login admin/shop owner/staff (bcrypt + JWT + lockout)
+- POST /auth/login/oauth2 - OAuth2-compatible login
+- POST /auth/register - register a dashboard user
+- POST /auth/change-password - change your own password (User)
+- GET /auth/me - current user profile (User)
+- GET /auth/users - list platform users (Admin)
+- PUT /auth/users/{user_id} - edit user role/commission/status (Admin)
+- DELETE /auth/users/{user_id} - delete a user (Admin)
+- POST /auth/telegram/login - start Telegram login
+- POST /auth/telegram/request-code - request a login code
+- POST /auth/telegram/verify-code - verify the code and return a JWT
+- GET /auth/telegram/me - Telegram-linked profile (User)
+
+### 2. Shops (/api/shops)
+- GET /shops/{username} - public shop lookup (Public)
+- GET /shops/public/{shop_id} - public shop by id (Public)
+- GET /shops - admin list of all shops (Admin)
+- GET /shops/{shop_id}/detail - full shop detail (Owner/Admin)
+- GET /shops/{shop_id}/owner - returns is_owner to verify the Dashboard button (User)
+- GET /shops/{username}/qr - shop share QR image (Public)
+- POST /shops - create a shop (Admin)
+- PUT /shops/{shop_id}/update - update shop (Owner/Admin)
+- PUT /shops/{shop_id}/status - activate or suspend (Admin)
+- DELETE /shops/{shop_id} - delete a shop (Admin)
+- POST /shops/{shop_id}/set-expiry - set plan expiry manually (Admin)
+- POST /shops/{shop_id}/set-limits - override product/category limits (Admin)
+
+### 3. Plans and Resellers (/api/plans)
+- GET /plans - available plans plus free offer and expiry (Public)
+- POST /plans/register - self-serve shop and plan registration (returns owner JWT) (Public)
+- POST /plans/confirm - confirm plan payment or free activation (Public)
+- POST /plans/upgrade - upgrade or extend the shop plan (Owner)
+- GET /plans/charts - platform dashboard chart data (Admin)
+- GET /plans/resellers - list resellers (Admin)
+- POST /plans/resellers - create reseller (Admin)
+- GET/PUT/DELETE /plans/resellers/{id} - reseller detail, update, delete (Admin)
+- GET /plans/resellers/{id}/customers - shops registered by this reseller (Admin)
+- GET /plans/reseller/me - reseller own profile and stats (Reseller)
+- POST /plans/reseller/promo - create promo code (Reseller)
+- GET /plans/reseller/export - export reseller shops to Excel (Reseller)
+- POST /plans/reseller/import - import reseller shops (Reseller)
+
+### 4. Products (/api/products) and Categories (/api/categories)
+- GET /products/public - public listing with search/category/sort/sale (Public)
+- GET /products/{id}/public - public product detail (Public)
+- GET /products - own products with category names (Owner)
+- GET /products/{product_id} - one product (Owner)
+- POST /products - create product with images, variations, attributes (Owner)
+- PUT /products/{product_id} - update product (Owner)
+- POST /products/{product_id}/stock - adjust stock up or down (Owner)
+- DELETE /products/{product_id} - delete product (Owner)
+- GET /categories/public - public categories (Public)
+- GET/POST /categories - list and create own categories (Owner)
+- PUT/DELETE /categories/{category_id} - update and delete a category (Owner)
+
+### 5. Orders (/api/orders)
+- POST /orders - create a customer order (requires customer JWT) (Public)
+- POST /orders/pos - POS sale for walk-in customers (Owner)
+- POST /orders/public/history - customer order history by phone (Public)
+- GET /orders/public/track - track order status by order number (Public)
+- GET /orders - own orders with status filter (Owner)
+- GET /orders/all - all platform orders (Admin)
+- GET /orders/{order_id} - order detail (Owner/Admin)
+- PUT /orders/{order_id}/status - update order status (Owner)
+- GET /orders/{order_id}/receipt - PDF receipt, bilingual with theme color (Owner)
+- DELETE /orders/{order_id} - delete an order (Owner)
+
+### 6. Payments (/api/payments)
+- POST /payments/aba/create - create ABA Pay (KHQR) checkout plus QR PNG (Public)
+- POST /payments/aba/verify - verify an ABA payment by transaction id (Public)
+- POST /payments/aba/webhook - ABA webhook that marks the order paid and sends Telegram alerts (Public)
+- POST /payments/aba/test - sandbox test payment that auto-succeeds (Owner)
+- GET /payments/aba/status - payment status / whether ABA is configured (Public)
+- GET /payments/aba/success - checkout success landing (Public)
+- GET /payments/aba/error - checkout error landing (Public)
+
+### 7. Backup (/api/backup)
+- GET /backup/admin/export - export system backup JSON/ZIP-with-images/Excel (Admin)
+- POST /backup/admin/import - import system backup, ZIP restores images too (Admin)
+- POST /backup/admin/create - create a backup file on the server (Admin)
+- GET /backup/admin/history - backup history list (Admin)
+- GET /backup/admin/download - download a backup file (Admin)
+- GET /backup/shop/{shop_id}/export - export a single shop (Owner/Admin)
+- POST /backup/shop/{shop_id}/create - create a shop backup on the server (Owner/Admin)
+- POST /backup/shop/{shop_id}/import - import into a shop with images (Owner/Admin)
+
+### 8. Reports (/api/reports)
+- GET /reports/overview - dashboard stats (sales, orders, products, low stock) (Owner)
+- GET /reports/sales - sales chart data by day/month range (Owner)
+- GET /reports/products - best-selling products (Owner)
+- GET /reports/customers - top customers (Owner)
+- GET /reports/stock - stock level report (Owner)
+- GET /reports/sales/export - export sales to Excel/PDF (Owner)
+
+### 9. Customers (/api/customers)
+- POST /customers/auth/signup - customer self-registration (Public)
+- POST /customers/auth/signin - customer login by username/email/phone (Public)
+- GET /customers/auth/me - customer profile (User)
+- PUT /customers/auth/me - update profile (User)
+- POST /customers/auth/change-password - change password (User)
+- GET /customers/auth/orders - my orders (User)
+- GET /customers - own shop customers (Owner)
+- GET /customers/{customer_id} - customer detail (Owner)
+- POST /customers - add a customer manually (Owner)
+- PUT /customers/{customer_id} - update a customer (Owner)
+- DELETE /customers/{customer_id} - delete a customer (Owner)
+
+### 10. Telegram (/api/telegram)
+- POST /telegram/setwebhook - set the bot webhook (Owner)
+- POST /telegram/webhook/{token} - bot webhook receiver (Public)
+- GET /telegram/settings - bot settings for this shop (Owner)
+- POST /telegram/test - send a test message (Owner)
+- POST /telegram/stock-alert - trigger a low-stock alert (Owner)
+- GET /telegram/activity - Telegram activity log (Admin)
+
+### 11. Settings and Stats (/api/settings)
+- GET /settings - platform settings (Admin)
+- POST /settings - update platform settings, e.g. registration toggle (Admin)
+- GET /settings/platform - public platform info (Public)
+- GET /settings/stats - platform stats (Admin)
+
+### 12. Uploads (/api/uploads)
+- POST /uploads - upload a general image (Owner)
+- POST /uploads/product - upload a product image (Owner)
+
+---
+## 16. Deployment Notes
+
+Backend:
+- Deploy to Render, Railway, or a VPS.
+- Set the environment variables from the table above and use PostgreSQL.
+- Use a persistent disk for DATA_DIR, UPLOAD_DIR, and BACKUP_DIR.
+- Set BASE_URL to the public backend URL and CORS_ORIGINS to your frontend domains.
+
+Frontends:
+- Deploy to Netlify or Vercel with npm run build.
+- Set REACT_APP_API_URL to your deployed backend URL.
+
+Payments and PDFs:
+- Fill in the ABA Pay profile ID and secret key in each shop Payment Settings (sandbox first).
+- Install Edge or Chromium on the server and set EDGE_PATH or CHROME_PATH for high-quality PDF invoices.
+
+---
+
+## 17. Suggested Roadmap to Continue Building
+
+The project is a solid foundation, not a finished product. Good next steps:
+
+- Dockerize everything with a single docker-compose file for backend, PostgreSQL, and the frontends.
+- Add automated tests (pytest for the API, Jest/React Testing Library for the React apps).
+- Add a search engine such as Elasticsearch or Meilisearch for instant product search.
+- Add live chat and notifications with WebSockets or Server-Sent Events.
+- Expand multi-currency and i18n translation files beyond Khmer and English.
+- Add more payment gateways such as Wing, ACLEDA, Bakong, Stripe, or PayPal.
+- The Flutter mobile app is already done and reuses the same API.
+- Add two-factor authentication (email/SMS OTP or a TOTP app).
+- Add A/B testing and analytics funnel tracking for the storefront.
+
+---
+
+## 18. Contributing
+
+Contributions are welcome. Please follow these steps:
+
+1. Fork the repository.
+2. Create a feature branch: git checkout -b feature/amazing-feature
+3. Commit your changes: git commit -m "Add amazing feature"
+4. Push to the branch: git push origin feature/amazing-feature
+5. Open a Pull Request.
+
+Guidelines:
+- Follow the existing code style and architecture.
+- Write clear commit messages.
+- Update documentation when needed.
+- Test your changes locally before submitting.
+
+---
+
+## 19. Disclaimer and Full License
+
+Disclaimer: this software is provided as is, without warranty of any kind. Use it at your own risk. The authors are not responsible for any damages or losses arising from its use.
+
+License: MIT License, copyright (c) 2026 Thy Muoyhak (HakSimpleDev).
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files, to deal in the Software without restriction, including the rights to use, copy, modify, merge, publish, distribute, sublicense, and sell copies, subject to the following conditions: the above copyright notice and this permission notice must be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED AS IS, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Additional terms: commercial use requires explicit permission from the author, and attribution must be maintained in all copies or substantial portions.
+
+---
+
+Happy Building!
+
+---
+
+## 20. Telegram Mini App (Frontend_Telegram_Mini_APP)
+
+A React storefront that runs INSIDE Telegram as a Mini App / WebApp. Customers open
+it from a shop bot (Start, then the Open Shop button) and can browse and pay without
+leaving Telegram. In a normal browser it also works with `?shop=<username>`.
+
+What it shows (same data as the web storefront):
+- Blur loading screen while the shop data loads.
+- Shop header: logo, shop name, @username, dark/light and KH/EN toggles in one row.
+- Sticky category chips including the All chip, product grid with SALE badges.
+- Product detail loaded from the FULL public product endpoint: image gallery,
+  complete description, sale %, real stock, variants (size/colour with SKU, price,
+  quantity), custom attributes with selectable option chips, quantity stepper.
+- Cart with variant-aware lines, checkout with Telegram auto-login, and ABA Pay
+  (KHQR) payment + verify.
+
+How the right shop is chosen (important):
+- The app reads `?shop=<username>` from the URL, or the Telegram `start_param`.
+- Every Open Shop button built by the worker or the Dashboard menu button appends
+  `?shop=<the shop username>`, so ONE shared Mini App URL serves MANY shops and
+  never falls back to the demo shop by accident.
+
+Run it locally (browser test works):
+```
+cd Frontend_Telegram_Mini_APP
+npm install
+echo REACT_APP_API_URL=http://localhost:8000 > .env.local
+npm start          # http://localhost:3006
+open http://localhost:3006/?shop=demo
+```
+Inside Telegram the app auto-logins the customer with initData verified by the
+Backend_API shop bot.
+
+---
+
+## 21. Telegram Background Bot Worker (Backend_Telegram_Mini_App)
+
+A small Python service that polls Telegram `getUpdates` 24/7 for EVERY shop bot an
+owner connected in the Dashboard (Backend_API -> Telegram Mini App page). It is a
+companion to the Mini App - no webhooks are needed for the shop bots.
+
+What it does:
+- On `/start`, `/menu`, `/help` or any private message it auto-replies with:
+  banner/logo photo, shop name, bio, FULL description, contact, and an
+  Open Shop button that opens the Mini App with `?shop=<that shop>`.
+- Handles `my_chat_member` events (bot added to a group -> posts the guide).
+- Logs a heartbeat every 60s so you can confirm it is alive.
+
+How it gets the shop list:
+- It reads `GET /api/bot-service/config` from the Backend_API (protected by the
+  `X-Bot-Service-Key` header, which must match `BOT_SERVICE_KEY`).
+- The worker does NOT hard-code any bot token - tokens always come from the API.
+
+Why polling instead of webhooks:
+- Telegram forbids webhook + getUpdates on the same bot at the same time.
+- The worker polls shop bots, and the always-on Backend_API may serve the platform
+  payment bot via webhook - the two never overlap because each bot is owned by
+  exactly one mode.
+
+Run it locally (needs a real bot token from @BotFather for the full experience):
+```
+cd Backend_Telegram_Mini_App
+python -m venv venv && venv\Scripts\activate
+pip install -r requirements.txt
+
+# Backend_API .env (edit Backend_API/.env):
+#   BOT_SERVICE_KEY=your-own-long-secret
+#   BOT_SERVICE_ENABLED=true
+
+# worker .env (create Backend_Telegram_Mini_App/.env):
+#   MINI_BACKEND_BASE_URL=http://localhost:8000
+#   MINI_BOT_SERVICE_KEY=your-own-long-secret
+python bot_worker.py
+```
+Connect a shop bot in the Dashboard (Frontend_Dashboard_User -> Telegram Mini App):
+1. paste the bot token and @username from @BotFather and press Check & Save Bot;
+2. save the Mini App URL and press Set bot menu button;
+3. press Start on the bot in Telegram - the worker answers with the shop About and
+   an Open Shop button for that exact shop.
+
+---
+
+## 22. Local-Only Copies, Data Privacy and Security
+
+IMPORTANT - this repository is shared so other developers can clone it and learn.
+For that reason the two Telegram add-ons above are LOCAL-ONLY study copies:
+
+- No live bot token is included anywhere.
+- No hosted (onrender.com / live) API URL is included: code defaults point to
+  `http://localhost:8000` (see src/api.js, netlify.toml, bot_worker.py,
+  render.yaml, .env.example).
+- No shared/default worker secret is included: you MUST create your own
+  `MINI_BOT_SERVICE_KEY` / `BOT_SERVICE_KEY` pair. The public copy contains no
+  fallback secret value.
+- Runtime databases, uploads, backups, and local environment files are excluded from Git. `.gitignore` also excludes build artifacts and local credentials.
+
+Rules for contributors (keep it that way):
+- Never add a real bot token, API secret, password, or hosted URL to this repo.
+- Always override defaults through environment variables (`.env` files are ignored).
+- If you commit a change, verify it still runs against a local backend only.
+
+Security reminders for your OWN deployment (never in this repo):
+- Telegram tokens are passwords - rotate them in @BotFather if they are exposed.
+- Put `BOT_SERVICE_KEY` (Backend_API) and `MINI_BOT_SERVICE_KEY` (worker) in your
+  server environment with a long random value, and make both match.
+- When you deploy the Mini App, set `REACT_APP_API_URL` / `REACT_APP_MEDIA_URL` to
+  your own backend and keep them out of Git.
+
+Happy learning!

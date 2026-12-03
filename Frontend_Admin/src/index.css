@@ -1,0 +1,174 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: 'Battambang';
+  src: url('./fonts/Battambang-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Battambang';
+  src: url('./fonts/Battambang-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', 'Battambang', 'Khmer UI', system-ui, -apple-system, sans-serif;
+  background: #f4f7fb;
+  color: #0f172a;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+button,
+a {
+  transition: all 160ms ease;
+}
+
+.w-60 {
+  width: 264px !important;
+}
+
+.ml-60 {
+  margin-left: 264px !important;
+}
+
+aside.w-60 {
+  background:
+    linear-gradient(180deg, rgba(15, 23, 42, 0.98), rgba(30, 41, 59, 0.98)) !important;
+  border-right: 1px solid rgba(148, 163, 184, 0.12);
+  box-shadow: 12px 0 30px rgba(15, 23, 42, 0.06);
+}
+
+aside.w-60 > div:first-child {
+  height: 84px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-left: 24px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+aside nav {
+  padding: 18px 14px;
+}
+
+aside nav a {
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  margin-bottom: 3px;
+  padding-left: 14px !important;
+  padding-right: 14px !important;
+}
+
+aside nav a.bg-indigo-600 {
+  background: linear-gradient(135deg, #4f46e5, #6366f1) !important;
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 18px rgba(79, 70, 229, 0.24);
+}
+
+main.ml-60 {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 100% 0, rgba(99, 102, 241, 0.055), transparent 28rem),
+    #f4f7fb;
+  padding: 32px 36px !important;
+}
+
+main.ml-60 > div {
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.bg-white {
+  border-color: #e8edf4 !important;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.045);
+}
+
+.shadow-sm,
+.shadow-xl {
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06) !important;
+}
+
+.bg-slate-900.min-h-screen {
+  background:
+    radial-gradient(circle at 18% 20%, rgba(99, 102, 241, 0.24), transparent 22rem),
+    radial-gradient(circle at 82% 80%, rgba(14, 165, 233, 0.12), transparent 20rem),
+    linear-gradient(135deg, #0f172a, #111827) !important;
+  padding: 24px;
+}
+
+.bg-slate-900.min-h-screen > .w-full.max-w-sm {
+  max-width: 410px;
+}
+
+.bg-slate-900.min-h-screen form {
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: 0 24px 60px rgba(2, 6, 23, 0.28) !important;
+}
+
+input,
+select,
+textarea {
+  border-color: #dfe6ef !important;
+  border-radius: 10px !important;
+  background-color: #fff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.02);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: #818cf8 !important;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12) !important;
+}
+
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+thead tr {
+  background: #f8fafc !important;
+}
+
+tbody tr {
+  border-bottom: 1px solid #eef2f7;
+}
+
+tbody tr:hover {
+  background: #f8fafc !important;
+}
+
+@media (max-width: 1024px) {
+  .w-60 {
+    width: 220px !important;
+  }
+  .ml-60 {
+    margin-left: 220px !important;
+  }
+  main.ml-60 {
+    padding: 24px 20px !important;
+  }
+}
