@@ -945,20 +945,23 @@ Access legend: Public = anyone; User = any logged-in user; Admin = platform admi
 - POST /uploads/product - upload a product image (Owner)
 
 ---
-## 16. Deployment Notes
+## 16. Free-Tier Deployment
 
-Backend:
-- Deploy to Render, Railway, or a VPS.
-- Set the environment variables from the table above and use PostgreSQL.
-- Use a persistent disk for DATA_DIR, UPLOAD_DIR, and BACKUP_DIR.
-- Set BASE_URL to the public backend URL and CORS_ORIGINS to your frontend domains.
+Pushing to GitHub stores source code; it does not run the application. This setup uses a free Render web service for the API, a free managed PostgreSQL provider, and separate Netlify sites for the React apps.
 
-Frontends:
-- Deploy to Netlify or Vercel with npm run build.
-- Set REACT_APP_API_URL to your deployed backend URL.
+1. Create a PostgreSQL database with a provider such as Supabase. Keep its connection string private.
+2. In Render, create a Blueprint from this repository and select the root `render.yaml`. Supply the database URL and unique admin/demo-owner passwords when prompted. Render generates the JWT signing key.
+3. Create a Netlify site for each app, using its folder as the base directory:
+   `Frontend_User`, `Frontend_Admin`, `Frontend_Dashboard_User`, `Frontend_Reseller`, and `Frontend_Telegram_Mini_APP`.
+4. In Render, set `BASE_URL` to the API's Render URL and `CORS_ORIGINS` to the comma-separated HTTPS origins for the Netlify sites. Enter URLs without trailing slashes.
+5. In each Netlify site's build environment, set `REACT_APP_API_URL` to the API URL. For `Frontend_User`, also set `REACT_APP_DASHBOARD_URL` to the dashboard site's URL. The Mini App can use `REACT_APP_MEDIA_URL` if its media host differs from the API. Enter URLs without trailing slashes and trigger fresh deploys after setting these values.
+
+Free-tier limitations: the API may sleep and have a cold start; provider database quotas and pause rules apply; uploaded media and backups on Render's temporary filesystem are not durable. The Telegram background worker and Flutter app are not included in this web deployment. This setup is for testing, not production.
+
+For production, use an always-on API, durable object storage for uploads/backups, a managed database with backups, and deploy the Telegram worker separately.
 
 Payments and PDFs:
-- Fill in the ABA Pay profile ID and secret key in each shop Payment Settings (sandbox first).
+- Configure ABA Pay credentials in each shop's Payment Settings (sandbox first).
 - Install Edge or Chromium on the server and set EDGE_PATH or CHROME_PATH for high-quality PDF invoices.
 
 ---

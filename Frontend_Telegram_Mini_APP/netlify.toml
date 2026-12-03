@@ -7,13 +7,7 @@
 
 [build.environment]
   CI = "false"
-
-# LOCAL STUDY COPY: same-origin API proxy -> YOUR OWN backend.
-# Replace http://localhost:8000 with your deployed API URL when you go live.
-[[redirects]]
-  from = "/api/*"
-  to = "http://localhost:8000/api/:splat"
-  status = 200
+# Set REACT_APP_API_URL in the Netlify UI to the deployed backend URL.
 
 # SPA fallback.
 [[redirects]]

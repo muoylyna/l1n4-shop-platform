@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: l1n4-shop-api
+    runtime: python
+    plan: free
+    rootDir: Backend_API
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: MINISHOP_SECRET_KEY
+        generateValue: true
+      - key: DEFAULT_ADMIN_PASSWORD
+        sync: false
+      - key: DEFAULT_DEMO_OWNER_PASSWORD
+        sync: false
+      - key: DATA_DIR
+        value: /tmp/l1n4-shop-data
+      - key: UPLOAD_DIR
+        value: /tmp/l1n4-shop-uploads
+      - key: BACKUP_DIR
+        value: /tmp/l1n4-shop-backups

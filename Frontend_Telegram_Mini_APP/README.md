@@ -55,17 +55,11 @@ shop's Telegram **Mini App URL**; then from the Dashboard:
 
 ## Deploy to Netlify
 
-1. Push this repo to GitHub (done: `minishop_frontend_telegram_mini_app`).
-2. In Netlify: **Add new site -> Import an existing project -> pick the repo**.
-3. No build settings needed - `netlify.toml` is already included:
-   - Build: `npm run build`, publish folder: `build`.
-   - `/api/*` is **proxied** to `http://localhost:8000`, so
-     there are **no CORS errors** and you do **not** need to set
-     `REACT_APP_API_URL` in Netlify (leave it unset).
-   - Images load directly from the backend host (override with
-     `REACT_APP_MEDIA_URL` if you run a different backend).
-4. After the deploy you get an HTTPS URL, e.g.
-   `https://<your-site>.netlify.app`.
+1. Import the private `muoylyna/l1n4-shop-platform` repository into Netlify.
+2. Set the site's base directory to `Frontend_Telegram_Mini_APP`.
+3. `netlify.toml` supplies the build command (`npm run build`), publish directory (`build`), and SPA fallback.
+4. Set `REACT_APP_API_URL` to the deployed HTTPS backend URL. `REACT_APP_MEDIA_URL` is optional and defaults to the API URL.
+5. Add this site's HTTPS origin to the backend's `CORS_ORIGINS`, then trigger a new deploy.
 
 ### Connect it to your shop bot
 In the shop Dashboard -> **Telegram Mini App**:

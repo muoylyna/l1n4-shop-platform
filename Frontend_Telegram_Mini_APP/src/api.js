@@ -1,8 +1,4 @@
-// API client for the Mini App - talks to the same FastAPI backend.
-// On Netlify no REACT_APP_API_URL is set -> '' means same-origin: every
-// /api/... call is served by netlify.toml's /api proxy to the Render backend
-// For this public study copy, point REACT_APP_API_URL at YOUR OWN backend
-// (e.g. http://localhost:8000). No hosted/live URLs are included.
+// API client for the Mini App - talks directly to the configured FastAPI backend.
 const rawApi =
   typeof process.env.REACT_APP_API_URL === 'string'
     ? process.env.REACT_APP_API_URL.trim()
@@ -12,7 +8,8 @@ const API = rawApi ? rawApi.replace(/\/+$/, '') : '';
 // Images (banners, logos, products, QR) are stored on the real backend host.
 const MEDIA = (
   process.env.REACT_APP_MEDIA_URL ||
-  'http://localhost:8000'  // local study default - set REACT_APP_MEDIA_URL to your own host
+  rawApi ||
+  'http://localhost:8000'  // Local development fallback.
 ).replace(/\/+$/, '');
 
 let _token = '';

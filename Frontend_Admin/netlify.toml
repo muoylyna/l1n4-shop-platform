@@ -3,8 +3,7 @@
   publish = "build"
 
 [build.environment]
-  # Point your own deployment at YOUR backend (set it in the Netlify UI for real deploys)
-  REACT_APP_API_URL = "http://localhost:8000"
+  # Set REACT_APP_API_URL in the Netlify UI to the deployed backend URL.
   CI = "false"
 
 # SPA fallback: serve index.html for all client-side routes
